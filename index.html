@@ -1,0 +1,308 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, 'SF Pro Display', sans-serif; }
+  .phone-wrap { display: flex; justify-content: center; padding: 1.5rem 0; }
+  .phone { width: 340px; min-height: 680px; background: #1a1a1a; border-radius: 44px; padding: 12px; box-shadow: 0 0 0 1px #333, 0 20px 60px rgba(0,0,0,0.4); position: relative; }
+  .screen { width: 100%; min-height: 656px; background: #f5f5f5; border-radius: 34px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100px; height: 28px; background: #1a1a1a; border-radius: 0 0 18px 18px; z-index: 10; }
+
+  /* Status bar */
+  .status-bar { height: 44px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 20px 6px; background: #fff; }
+  .status-time { font-size: 13px; font-weight: 600; color: #111; }
+  .status-icons { display: flex; gap: 5px; align-items: center; }
+  .status-icons svg { width: 14px; height: 14px; }
+
+  /* Nav bar */
+  .top-nav { background: #fff; padding: 10px 16px 12px; border-bottom: 0.5px solid #e5e5e5; }
+  .logo { font-size: 22px; font-weight: 700; color: #1a6b3c; letter-spacing: -0.5px; }
+  .logo span { color: #4caf72; }
+  .location-row { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+  .location-text { font-size: 12px; color: #666; }
+  .search-bar { display: flex; align-items: center; gap: 8px; background: #f0f0f0; border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
+  .search-bar span { font-size: 13px; color: #999; }
+
+  /* Scrollable content */
+  .content { flex: 1; overflow-y: auto; padding-bottom: 70px; }
+  .section-title { font-size: 14px; font-weight: 700; color: #111; padding: 14px 16px 8px; }
+
+  /* Category pills */
+  .pills { display: flex; gap: 8px; padding: 0 16px 12px; overflow-x: auto; scrollbar-width: none; }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill { white-space: nowrap; font-size: 12px; font-weight: 600; padding: 6px 14px; border-radius: 20px; border: none; cursor: pointer; transition: all 0.15s; }
+  .pill.active { background: #1a6b3c; color: #fff; }
+  .pill.inactive { background: #fff; color: #444; border: 0.5px solid #ddd; }
+
+  /* Meal cards */
+  .cards { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: #fff; border-radius: 16px; overflow: hidden; border: 0.5px solid #eee; }
+  .card-img { width: 100%; height: 120px; object-fit: cover; background: #e8f5ee; display: flex; align-items: center; justify-content: center; font-size: 40px; position: relative; }
+  .badge-time { position: absolute; top: 8px; right: 8px; background: rgba(0,0,0,0.65); color: #fff; font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+  .badge-save { position: absolute; top: 8px; left: 8px; background: #e8f8ee; color: #1a6b3c; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+  .card-body { padding: 10px 12px 12px; }
+  .card-name { font-size: 14px; font-weight: 700; color: #111; }
+  .card-rest { font-size: 11px; color: #888; margin-top: 1px; }
+  .card-row { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .price-wrap { display: flex; align-items: baseline; gap: 6px; }
+  .price-new { font-size: 16px; font-weight: 700; color: #1a6b3c; }
+  .price-old { font-size: 12px; color: #bbb; text-decoration: line-through; }
+  .dist { font-size: 11px; color: #888; }
+  .btn-add { background: #1a6b3c; color: #fff; border: none; border-radius: 8px; padding: 6px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+  /* Bottom nav */
+  .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; background: #fff; border-top: 0.5px solid #e5e5e5; display: flex; justify-content: space-around; padding: 8px 0 16px; border-radius: 0 0 34px 34px; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+  .nav-icon { font-size: 20px; }
+  .nav-label { font-size: 9px; font-weight: 600; color: #999; }
+  .nav-item.active .nav-label { color: #1a6b3c; }
+  .nav-item.active .nav-icon { filter: none; }
+
+  /* Restaurant upload screen */
+  .rest-screen { display: none; flex-direction: column; height: 100%; }
+  .rest-header { background: #1a6b3c; padding: 44px 16px 16px; }
+  .rest-header-title { font-size: 18px; font-weight: 700; color: #fff; }
+  .rest-header-sub { font-size: 12px; color: #a8d5b5; margin-top: 2px; }
+  .rest-content { flex: 1; padding: 16px; overflow-y: auto; padding-bottom: 70px; }
+  .form-label { font-size: 11px; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .form-input { width: 100%; background: #f5f5f5; border: 0.5px solid #ddd; border-radius: 10px; padding: 10px 12px; font-size: 14px; color: #111; margin-bottom: 14px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat-card { background: #f0f8f3; border-radius: 12px; padding: 10px 12px; }
+  .stat-val { font-size: 18px; font-weight: 700; color: #1a6b3c; }
+  .stat-lbl { font-size: 10px; color: #666; margin-top: 1px; }
+  .upload-zone { border: 1.5px dashed #c5e0cc; border-radius: 12px; padding: 20px; text-align: center; background: #f9fdf9; margin-bottom: 14px; }
+  .upload-icon { font-size: 28px; }
+  .upload-text { font-size: 12px; color: #888; margin-top: 4px; }
+  .submit-btn { width: 100%; background: #1a6b3c; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .toggle-btn { position: absolute; bottom: 80px; right: 16px; background: #1a6b3c; color: #fff; border: none; border-radius: 50px; padding: 10px 18px; font-size: 12px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 12px rgba(26,107,60,0.3); z-index: 5; }
+
+  .screen-consumer { display: flex; flex-direction: column; height: 100%; }
+  .screen-restaurant { display: none; flex-direction: column; height: 100%; }
+</style>
+
+<h2 class="sr-only">Revive app interactive mockup with consumer home feed and restaurant listing screens</h2>
+
+<div class="phone-wrap">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen" id="mainScreen">
+
+      <!-- CONSUMER SCREEN -->
+      <div class="screen-consumer" id="consumerScreen">
+        <div class="status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <svg viewBox="0 0 24 24" fill="#111"><rect x="1" y="7" width="4" height="10" rx="1"/><rect x="7" y="4" width="4" height="13" rx="1"/><rect x="13" y="1" width="4" height="16" rx="1"/><rect x="19" y="5" width="4" height="12" rx="1" opacity="0.3"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><path d="M1.5 8.5a17 17 0 0121 0M5 12a13 13 0 0114 0M8.5 15.5a9 9 0 017 0M12 19h.01"/></svg>
+            <svg viewBox="0 0 24 24" fill="#111"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2a1 1 0 01-1 1h-1V10h1a1 1 0 011 1z"/></svg>
+          </div>
+        </div>
+        <div class="top-nav">
+          <div class="logo">Re<span>vive</span></div>
+          <div class="location-row">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2.5"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+            <span class="location-text">Crawley, Perth WA · 0.3km</span>
+          </div>
+          <div class="search-bar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <span>Search meals nearby...</span>
+          </div>
+        </div>
+
+        <div class="content">
+          <p class="section-title">Browse by category</p>
+          <div class="pills">
+            <button class="pill active">All</button>
+            <button class="pill inactive">🍱 Meals</button>
+            <button class="pill inactive">☕ Café</button>
+            <button class="pill inactive">🥗 Healthy</button>
+            <button class="pill inactive">🍕 Pizza</button>
+          </div>
+
+          <p class="section-title">Available now nearby</p>
+          <div class="cards">
+
+            <div class="card">
+              <div class="card-img">
+                🍱
+                <span class="badge-time">⏱ 23 min left</span>
+                <span class="badge-save">Save 60%</span>
+              </div>
+              <div class="card-body">
+                <div class="card-name">Teriyaki Chicken Bento</div>
+                <div class="card-rest">Sushi Hub · 0.4km away</div>
+                <div class="card-row">
+                  <div class="price-wrap">
+                    <span class="price-new">$6.00</span>
+                    <span class="price-old">$15.00</span>
+                  </div>
+                  <button class="btn-add">Add to bag</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-img">
+                ☕
+                <span class="badge-time">⏱ 45 min left</span>
+                <span class="badge-save">Save 50%</span>
+              </div>
+              <div class="card-body">
+                <div class="card-name">Pastry & Latte Bundle</div>
+                <div class="card-rest">The Grind Café · 0.2km away</div>
+                <div class="card-row">
+                  <div class="price-wrap">
+                    <span class="price-new">$5.00</span>
+                    <span class="price-old">$10.00</span>
+                  </div>
+                  <button class="btn-add">Add to bag</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-img">
+                🌮
+                <span class="badge-time">⏱ 1h left</span>
+                <span class="badge-save">Save 55%</span>
+              </div>
+              <div class="card-body">
+                <div class="card-name">Taco Trio Box</div>
+                <div class="card-rest">Cantina Perth · 0.7km away</div>
+                <div class="card-row">
+                  <div class="price-wrap">
+                    <span class="price-new">$7.50</span>
+                    <span class="price-old">$16.50</span>
+                  </div>
+                  <button class="btn-add">Add to bag</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-item active" onclick="showConsumer()">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label" style="color:#1a6b3c">Home</span>
+          </div>
+          <div class="nav-item" onclick="showRestaurant()">
+            <span class="nav-icon">🍽️</span>
+            <span class="nav-label">Restaurant</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon">🛍️</span>
+            <span class="nav-label">Orders</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label">Profile</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESTAURANT SCREEN -->
+      <div class="screen-restaurant" id="restaurantScreen">
+        <div class="rest-header">
+          <div style="height:20px"></div>
+          <div class="rest-header-title">📊 Restaurant Dashboard</div>
+          <div class="rest-header-sub">Sushi Hub · Premium Partner</div>
+        </div>
+
+        <div class="rest-content">
+          <p class="section-title" style="padding-left:0">Today's performance</p>
+          <div class="stat-row">
+            <div class="stat-card">
+              <div class="stat-val">$142</div>
+              <div class="stat-lbl">Revenue recovered</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">18</div>
+              <div class="stat-lbl">Items sold today</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">4.8 ⭐</div>
+              <div class="stat-lbl">Customer rating</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-val">3.2kg</div>
+              <div class="stat-lbl">Waste saved</div>
+            </div>
+          </div>
+
+          <p class="section-title" style="padding-left:0; padding-top:4px">List surplus food</p>
+
+          <div class="form-label">Item name</div>
+          <div class="form-input" style="color:#888">e.g. Teriyaki Chicken Bento</div>
+
+          <div class="form-row">
+            <div>
+              <div class="form-label">Original price</div>
+              <div class="form-input" style="color:#888">$15.00</div>
+            </div>
+            <div>
+              <div class="form-label">Sale price</div>
+              <div class="form-input" style="color:#1a6b3c; font-weight:700">$6.00</div>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom:14px">
+            <div>
+              <div class="form-label">Quantity</div>
+              <div class="form-input" style="color:#888">4 items</div>
+            </div>
+            <div>
+              <div class="form-label">Available until</div>
+              <div class="form-input" style="color:#888">8:30 PM</div>
+            </div>
+          </div>
+
+          <div class="upload-zone">
+            <div class="upload-icon">📷</div>
+            <div class="upload-text">Tap to upload a photo</div>
+          </div>
+
+          <button class="submit-btn">List item on Revive →</button>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-item" onclick="showConsumer()">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Home</span>
+          </div>
+          <div class="nav-item active" onclick="showRestaurant()">
+            <span class="nav-icon">🍽️</span>
+            <span class="nav-label" style="color:#1a6b3c">Restaurant</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon">📈</span>
+            <span class="nav-label">Analytics</span>
+          </div>
+          <div class="nav-item">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label">Settings</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center; padding: 0 1rem 1rem; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+  <button onclick="showConsumer()" style="background:#1a6b3c; color:#fff; border:none; border-radius:20px; padding:8px 20px; font-size:13px; font-weight:600; cursor:pointer;">👤 Consumer view</button>
+  <button onclick="showRestaurant()" style="background:#fff; color:#1a6b3c; border:1.5px solid #1a6b3c; border-radius:20px; padding:8px 20px; font-size:13px; font-weight:600; cursor:pointer;">🍽️ Restaurant view</button>
+</div>
+
+<script>
+function showConsumer() {
+  document.getElementById('consumerScreen').style.display = 'flex';
+  document.getElementById('restaurantScreen').style.display = 'none';
+}
+function showRestaurant() {
+  document.getElementById('consumerScreen').style.display = 'none';
+  document.getElementById('restaurantScreen').style.display = 'flex';
+}
+showConsumer();
+</script>
